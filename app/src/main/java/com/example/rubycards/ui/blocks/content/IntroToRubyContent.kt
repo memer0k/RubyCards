@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import com.example.rubycards.ui.theme.RubyRed
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -707,14 +708,14 @@ private fun SectionTitle(title: String) {
             text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFFE53935),
+            color = RubyRed,
             modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
         )
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(2.dp)
-                .background(Color(0xFFE53935))
+                .background(RubyRed)
         )
     }
 }
@@ -783,7 +784,7 @@ private fun FeatureItem(title: String, description: String) {
     ) {
         Text(
             text = "◆ ",
-            color = Color(0xFFE53935),
+            color = RubyRed,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp
         )
@@ -852,7 +853,7 @@ private fun QuoteBlock(text: String, author: String) {
             Text(
                 text = author,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFE53935),
+                color = RubyRed,
                 fontWeight = FontWeight.Medium
             )
         }
@@ -869,7 +870,7 @@ private fun LinkItem(title: String, url: String) {
     ) {
         Text(
             text = "🔗 $title",
-            color = Color(0xFFE53935),
+            color = RubyRed,
             fontWeight = FontWeight.Medium,
             fontSize = 15.sp
         )
@@ -886,7 +887,7 @@ private fun LinkItem(title: String, url: String) {
 private fun CompletionBanner() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFFE53935),
+        color = RubyRed,
         shape = RoundedCornerShape(12.dp)
     ) {
         Column(

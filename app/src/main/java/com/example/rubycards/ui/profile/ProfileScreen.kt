@@ -1,48 +1,82 @@
 package com.example.rubycards.ui.profile
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.rubycards.ui.theme.*
+import com.example.rubycards.utils.SessionManager
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
-                tint = Color(0xFFE53935)
+    val context = LocalContext.current
+    val name = SessionManager.getUserName(context).orEmpty().ifBlank { "Пользователь" }
+    val email = SessionManager.getUserEmail(context).orEmpty().ifBlank { "Не указан" }
+
+    RubyScreen {
+        RubyHeader("Профиль", onBack)
+
+        RubyCard {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier.size(84.dp).clip(CircleShape).background(RubySoft),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = name.take(1).uppercase(),
+                        color = RubyRed,
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(name, color = RubyInk, fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall)
+            }
+        }
+
+        RubySectionTitle("Учётная запись")
+        RubyCard {
+            RubyInfoRow("Электронная почта", email)
+            HorizontalDivider(color = RubyBorder)
+            RubyInfoRow(
+                "Сессия",
+                if (SessionManager.isLoggedIn(context)) "Активна" else "Не активна"
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        RubySectionTitle("Моё обучение")
+        RubyCard {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                StatItem("Темы", Modifier.weight(1f))
+                StatItem("Карточки", Modifier.weight(1f))
+                StatItem("Тесты", Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Статистика появится после подключения учёта прогресса.",
+                color = RubyMuted,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
 
-        Text(
-            text = "Профиль пользователя",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFE53935)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Здесь будет информация о пользователе",
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.Gray
-        )
+@Composable
+private fun StatItem(title: String, modifier: Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("—", color = RubyRed, fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall)
+        Text(title, color = RubyMuted, style = MaterialTheme.typography.bodySmall)
     }
 }

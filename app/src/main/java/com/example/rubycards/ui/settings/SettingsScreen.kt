@@ -1,48 +1,52 @@
 package com.example.rubycards.ui.settings
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.rubycards.ui.theme.*
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Назад",
-                tint = Color(0xFFE53935)
-            )
+fun SettingsScreen(onBack: () -> Unit, onLogout: () -> Unit) {
+    RubyScreen {
+        RubyHeader("Настройки", onBack)
+
+        RubySectionTitle("Приложение")
+        RubyCard {
+            RubyInfoRow("Язык интерфейса", "Русский")
+            HorizontalDivider(color = RubyBorder)
+            RubyInfoRow("Оформление", "Светлое")
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        RubySectionTitle("Обучение")
+        RubyCard {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Напоминания", color = RubyInk, fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.bodyLarge)
+                    Text("В разработке", color = RubyMuted,
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                // Заглушка для будущей системы уведомлений.
+                Switch(checked = false, onCheckedChange = null, enabled = false)
+            }
+            HorizontalDivider(color = RubyBorder)
+            RubyInfoRow("Ежедневная цель", "В разработке")
+        }
 
-        Text(
-            text = "Настройки",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFFE53935)
-        )
+        RubySectionTitle("О приложении")
+        RubyCard {
+            RubyInfoRow("Название", "RubyCards")
+            HorizontalDivider(color = RubyBorder)
+            RubyInfoRow("Версия", "1.0")
+        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = "Здесь будут настройки приложения",
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.Gray
-        )
+        RubyButton(text = "Выйти из аккаунта", onClick = onLogout)
     }
 }

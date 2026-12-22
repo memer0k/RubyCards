@@ -22,6 +22,9 @@ import androidx.compose.ui.unit.dp
 import com.example.rubycards.network.LoginRequest
 import com.example.rubycards.network.RetrofitClient
 import com.example.rubycards.ui.theme.RubyButton
+import com.example.rubycards.ui.theme.RubyRed
+import com.example.rubycards.ui.theme.RubyBackground
+import androidx.compose.foundation.background
 import com.example.rubycards.utils.SessionManager
 import kotlinx.coroutines.launch
 
@@ -44,11 +47,11 @@ fun LoginScreen(
         focusedTextColor = Color.Black,
         unfocusedTextColor = Color.Black,
         disabledTextColor = Color.Gray,
-        focusedBorderColor = Color(0xFFE53935),
+        focusedBorderColor = RubyRed,
         unfocusedBorderColor = Color.Gray,
         disabledBorderColor = Color.LightGray,
-        cursorColor = Color(0xFFE53935),
-        focusedLabelColor = Color(0xFFE53935),
+        cursorColor = RubyRed,
+        focusedLabelColor = RubyRed,
         unfocusedLabelColor = Color.DarkGray,
         focusedPlaceholderColor = Color.LightGray,
         unfocusedPlaceholderColor = Color.LightGray
@@ -57,6 +60,8 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(RubyBackground)
+            .safeDrawingPadding()
             .pointerInput(Unit) {
                 detectTapGestures(onTap = { focusManager.clearFocus() })
             }

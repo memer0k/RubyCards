@@ -53,7 +53,11 @@ class MainActivity : ComponentActivity() {
                         onBack = { currentScreen = "main" }
                     )
                     "settings" -> SettingsScreen(
-                        onBack = { currentScreen = "main" }
+                        onBack = { currentScreen = "main" },
+                        onLogout = {
+                            SessionManager.logout(this)
+                            currentScreen = "login"
+                        }
                     )
                     "block_detail" -> BlockDetailScreen(
                         blockName = selectedBlockName,

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.rubycards.ui.blocks.content.IntroToRubyContent
+import com.example.rubycards.ui.theme.*
 
 @Composable
 fun BlockDetailScreen(
@@ -57,7 +58,8 @@ fun BlockDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(RubyBackground)
+            .safeDrawingPadding()
     ) {
         // --- HEADER ---
         Row(
@@ -74,12 +76,12 @@ fun BlockDetailScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Назад",
-                    tint = Color(0xFFE53935)
+                    tint = RubyRed
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Назад",
-                    color = Color(0xFFE53935),
+                    color = RubyRed,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -89,7 +91,7 @@ fun BlockDetailScreen(
                 Icon(
                     imageVector = Icons.Filled.Star,
                     contentDescription = "В избранное",
-                    tint = if (isFavorite) Color(0xFFFFC107) else Color(0xFFE53935),
+                    tint = if (isFavorite) Color(0xFFFFC107) else RubyRed,
                     modifier = Modifier.size(32.dp)
                 )
             }
@@ -100,7 +102,7 @@ fun BlockDetailScreen(
             text = blockName,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFFE53935),
+            color = RubyRed,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
@@ -113,7 +115,7 @@ fun BlockDetailScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color(0xFFF5F5F5)),
+                .background(RubySoft),
             horizontalArrangement = Arrangement.Center
         ) {
             tabs.forEachIndexed { index, tab ->
@@ -123,7 +125,7 @@ fun BlockDetailScreen(
                         .weight(1f)
                         .padding(4.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(if (isSelected) Color(0xFFE53935) else Color.Transparent)
+                        .background(if (isSelected) RubyRed else Color.Transparent)
                         .clickable { selectedTab = index }
                         .padding(vertical = 12.dp),
                     contentAlignment = Alignment.Center
@@ -142,7 +144,11 @@ fun BlockDetailScreen(
 
         // --- КОНТЕНТ ---
         when (selectedTab) {
-            0 -> IntroToRubyContent(scrollState)  // Передаём scrollState
+            0 -> if (blockName == "Введение в Ruby" || blockName == "Введение в руби") {
+                IntroToRubyContent(scrollState)
+            } else {
+                TheoryPlaceholder()
+            }
             1 -> PracticeContent()
         }
     }
@@ -171,5 +177,19 @@ private fun PracticeContent() {
             color = Color.Gray,
             textAlign = TextAlign.Center
         )
+    }
+}
+@Composable
+private fun TheoryPlaceholder() {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text("Теория готовится", color = RubyInk,
+            style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(12.dp))
+        Text("Материал для этого раздела появится позже.", color = RubyMuted,
+            textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium)
     }
 }
