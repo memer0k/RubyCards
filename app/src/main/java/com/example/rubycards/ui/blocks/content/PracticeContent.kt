@@ -22,103 +22,97 @@ import com.example.rubycards.ui.theme.*
 private data class PracticeQuestion(
     val question: String,
     val answers: List<String>,
-    val correctIndex: Int,
+    val correctIndexes: Set<Int>,
     val explanation: String
 )
 
-private fun questionsFor(
-    blockName: String
-): List<PracticeQuestion> {
+private fun questionsFor(blockName: String): List<PracticeQuestion> {
 
     val introduction = listOf(
         PracticeQuestion(
             "Что такое Ruby?",
             listOf(
                 "Язык разметки",
-                "Динамический объектно-ориентированный язык",
+                "Объектно-ориентированный язык",
                 "Система управления базами данных"
             ),
-            1,
-            "Ruby — динамический язык программирования."
+            setOf(1),
+            "Ruby — динамический объектно-ориентированный язык программирования."
         ),
         PracticeQuestion(
-            "Какая команда выводит строку в Ruby?",
-            listOf("puts", "input", "echo"),
-            0,
-            "Метод puts выводит значение и добавляет перевод строки."
+            "Какие методы используются для вывода данных?",
+            listOf("puts", "gets", "print", "input"),
+            setOf(0, 2),
+            "Методы puts и print выводят данные на экран."
         ),
         PracticeQuestion(
             "Как начинается однострочный комментарий?",
             listOf("//", "<!--", "#"),
-            2,
+            setOf(2),
             "Символ # начинает однострочный комментарий."
         )
     )
 
     val basics = listOf(
         PracticeQuestion(
-            "Как начинается определение метода?",
-            listOf("function", "def", "method"),
-            1,
-            "Метод объявляется с помощью def и завершается end."
+            "Какое слово используется для объявления метода?",
+            listOf("func", "def", "method"),
+            setOf(1),
+            "Методы в Ruby объявляются с помощью def."
         ),
         PracticeQuestion(
-            "Как обозначается отсутствие значения?",
-            listOf("nil", "false", "void"),
-            0,
-            "nil представляет отсутствие значения."
+            "Какие значения считаются ложными в Ruby?",
+            listOf("nil", "false", "0", "Пустая строка"),
+            setOf(0, 1),
+            "Только nil и false считаются ложными."
         ),
         PracticeQuestion(
             "Какой оператор проверяет равенство?",
-            listOf("=", "!=", "=="),
-            2,
-            "Оператор == сравнивает значения."
+            listOf("=", "==", "!="),
+            setOf(1),
+            "Оператор == сравнивает два значения."
         )
     )
 
     val data = listOf(
         PracticeQuestion(
-            "Как создать пустой массив?",
-            listOf("{}", "[]", "()"),
-            1,
-            "Квадратные скобки используются для создания массива."
+            "Как можно создать пустой массив?",
+            listOf("[]", "Array.new", "{}", "nil"),
+            setOf(0, 1),
+            "Массив создаётся через [] или Array.new."
         ),
         PracticeQuestion(
-            "Как называется коллекция пар ключ — значение?",
-            listOf("Hash", "String", "Integer"),
-            0,
-            "Hash хранит значения, доступные по ключу."
+            "Какие методы добавляют элементы в массив?",
+            listOf("push", "<<", "pop", "clear"),
+            setOf(0, 1),
+            "Методы push и << добавляют элементы в конец массива."
         ),
         PracticeQuestion(
-            "Какой индекс имеет первый элемент массива?",
-            listOf("1", "-1", "0"),
-            2,
-            "Индексация начинается с нуля."
+            "С какого индекса начинается массив?",
+            listOf("0", "1", "-1"),
+            setOf(0),
+            "Индексация массивов начинается с нуля."
         )
     )
 
     val web = listOf(
         PracticeQuestion(
-            "Что такое Ruby on Rails?",
-            listOf(
-                "База данных",
-                "Веб-фреймворк",
-                "Мобильный редактор"
-            ),
-            1,
-            "Rails — фреймворк для создания веб-приложений и API."
+            "Какие веб-фреймворки написаны на Ruby?",
+            listOf("Ruby on Rails", "Django", "Sinatra", "Express"),
+            setOf(0, 2),
+            "Rails и Sinatra — веб-фреймворки для Ruby."
         ),
         PracticeQuestion(
-            "Что отвечает за бизнес-логику в MVC?",
+            "Какой компонент MVC отвечает за данные?",
             listOf("Model", "View", "Controller"),
-            0,
-            "Модель отвечает за данные и бизнес-логику."
+            setOf(0),
+            "Model отвечает за данные и бизнес-логику."
         ),
         PracticeQuestion(
-            "Какой HTTP-метод используют для создания записи?",
-            listOf("GET", "DELETE", "POST"),
-            2,
-            "POST часто используется для создания ресурсов."
+            "Какие HTTP-методы используются для обновления ресурса?",
+            listOf("GET", "PUT", "PATCH", "DELETE"),
+            setOf(1, 2),
+            "PUT и PATCH используются для обновления ресурсов."
         )
     )
 
@@ -126,15 +120,7 @@ private fun questionsFor(
         "Основы Ruby" -> basics
         "Работа с данными" -> data
         "Веб-разработка" -> web
-
-        "Практика" -> listOf(
-            introduction[0],
-            basics[0],
-            data[0],
-            web[1],
-            introduction[2]
-        )
-
+        "Практика" -> introduction + basics + data + web
         else -> introduction
     }
 }
@@ -163,7 +149,7 @@ fun PracticeContent(blockName: String) {
     }
 
     var selected by rememberSaveable(blockName) {
-        mutableStateOf(-1)
+        mutableStateOf(arrayListOf<Int>())
     }
 
     var checked by rememberSaveable(blockName) {
@@ -186,7 +172,6 @@ fun PracticeContent(blockName: String) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        // Переключение режимов
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -207,7 +192,6 @@ fun PracticeContent(blockName: String) {
             }
         }
 
-        // Режим карточек
         if (mode == 0) {
 
             val item = questions[cardIndex]
@@ -219,55 +203,58 @@ fun PracticeContent(blockName: String) {
             )
 
             RubyCard {
-                Text(
-                    "Вопрос",
-                    color = RubyMuted,
-                    style = MaterialTheme.typography.labelMedium
-                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
 
-                Spacer(Modifier.height(12.dp))
-
-                Text(
-                    item.question,
-                    color = RubyInk,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.headlineSmall
-                )
-
-                Spacer(Modifier.height(24.dp))
-
-                if (revealed) {
-                    Surface(
-                        color = RubySoft,
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Column(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
-                        ) {
-                            Text(
-                                item.answers[item.correctIndex],
-                                color = RubyDeep,
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-
-                            Spacer(Modifier.height(8.dp))
-
-                            Text(
-                                item.explanation,
-                                color = RubyInk,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                    }
-                } else {
                     Text(
-                        "Попробуй ответить самостоятельно, затем открой ответ.",
-                        color = RubyMuted,
-                        style = MaterialTheme.typography.bodyMedium
+                        text = item.question,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = RubyInk
                     )
+
+                    if (revealed) {
+
+                        Surface(
+                            color = RubySoft,
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement =
+                                    Arrangement.spacedBy(8.dp)
+                            ) {
+
+                                Text(
+                                    text = "Правильный ответ:",
+                                    fontWeight = FontWeight.Bold,
+                                    color = RubyDeep
+                                )
+
+                                item.correctIndexes.sorted().forEach { index ->
+                                    Text(
+                                        text = "• ${item.answers[index]}",
+                                        fontWeight = FontWeight.Medium,
+                                        color = RubyInk
+                                    )
+                                }
+
+                                Text(
+                                    text = item.explanation,
+                                    color = RubyMuted
+                                )
+                            }
+                        }
+
+                    } else {
+                        Text(
+                            text = "Попробуй ответить самостоятельно, прежде чем посмотреть ответ.",
+                            color = RubyMuted
+                        )
+                    }
                 }
             }
 
@@ -277,12 +264,15 @@ fun PracticeContent(blockName: String) {
                 } else {
                     "Показать ответ"
                 },
-                onClick = { revealed = !revealed }
+                onClick = {
+                    revealed = !revealed
+                }
             )
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+
                 OutlinedButton(
                     onClick = {
                         cardIndex--
@@ -302,16 +292,14 @@ fun PracticeContent(blockName: String) {
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        if (cardIndex == questions.lastIndex) {
+                        if (cardIndex == questions.lastIndex)
                             "Сначала"
-                        } else {
+                        else
                             "Далее"
-                        }
                     )
                 }
             }
 
-            // Результаты тестирования
         } else if (finished) {
 
             RubyCard {
@@ -319,40 +307,34 @@ fun PracticeContent(blockName: String) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+
                     Text(
-                        "Тест завершён",
-                        fontWeight = FontWeight.Bold,
-                        color = RubyInk,
-                        style = MaterialTheme.typography.headlineSmall
+                        text = "Тест завершён",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
                     )
 
-                    Spacer(Modifier.height(20.dp))
-
                     Text(
-                        "$correctCount / ${questions.size}",
+                        text = "$correctCount / ${questions.size}",
+                        style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Bold,
-                        color = RubyRed,
-                        style = MaterialTheme.typography.displayMedium
+                        color = RubyRed
                     )
 
-                    Spacer(Modifier.height(6.dp))
-
                     Text(
-                        "Правильных ответов",
+                        text = "Правильных ответов",
                         color = RubyMuted
                     )
 
-                    Spacer(Modifier.height(20.dp))
-
                     Text(
-                        if (correctCount == questions.size) {
+                        text = if (correctCount == questions.size) {
                             "Отличная работа!"
                         } else {
                             "Повтори карточки и попробуй ещё раз."
                         },
-                        color = RubyInk,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -362,7 +344,7 @@ fun PracticeContent(blockName: String) {
                 text = "Пройти ещё раз",
                 onClick = {
                     questionIndex = 0
-                    selected = -1
+                    selected = arrayListOf()
                     checked = false
                     correctCount = 0
                     finished = false
@@ -376,10 +358,10 @@ fun PracticeContent(blockName: String) {
                 Text("Вернуться к карточкам")
             }
 
-            // Режим тестирования
         } else {
 
             val item = questions[questionIndex]
+            val isCorrect = selected.toSet() == item.correctIndexes
 
             ProgressLabel(
                 "Вопрос ${questionIndex + 1} из ${questions.size}",
@@ -388,85 +370,93 @@ fun PracticeContent(blockName: String) {
             )
 
             RubyCard {
-                Text(
-                    item.question,
-                    color = RubyInk,
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Spacer(Modifier.height(16.dp))
-
-                item.answers.forEachIndexed { index, answer ->
-
-                    val correct =
-                        checked && index == item.correctIndex
-
-                    val wrong =
-                        checked &&
-                                index == selected &&
-                                index != item.correctIndex
-
-                    AnswerOption(
-                        answer = answer,
-                        selected = selected == index,
-                        correct = correct,
-                        wrong = wrong,
-                        enabled = !checked,
-                        onClick = {
-                            selected = index
-                        }
-                    )
-
-                    if (index != item.answers.lastIndex) {
-                        Spacer(Modifier.height(10.dp))
-                    }
-                }
-
-                if (checked) {
-                    Spacer(Modifier.height(16.dp))
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
 
                     Text(
-                        text = if (selected == item.correctIndex) {
-                            "Правильно!"
-                        } else {
-                            "Неверный ответ"
-                        },
-                        color = if (selected == item.correctIndex) {
-                            Color(0xFF277447)
-                        } else {
-                            RubyRed
-                        },
-                        fontWeight = FontWeight.Bold
+                        text = item.question,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = RubyInk
                     )
 
-                    Spacer(Modifier.height(4.dp))
-
                     Text(
-                        item.explanation,
+                        text = "Выбери все правильные варианты ответа.",
                         color = RubyMuted,
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodySmall
                     )
+
+                    item.answers.forEachIndexed { index, answer ->
+
+                        AnswerOption(
+                            answer = answer,
+                            selected = index in selected,
+                            correct = checked &&
+                                    index in item.correctIndexes,
+                            wrong = checked &&
+                                    index in selected &&
+                                    index !in item.correctIndexes,
+                            enabled = !checked,
+                            onClick = {
+
+                                val updated = ArrayList(selected)
+
+                                if (index in updated) {
+                                    updated.remove(index)
+                                } else {
+                                    updated.add(index)
+                                }
+
+                                selected = updated
+                            }
+                        )
+                    }
+
+                    if (checked) {
+
+                        Text(
+                            text = if (isCorrect) {
+                                "Правильно!"
+                            } else {
+                                "Неверный ответ"
+                            },
+                            color = if (isCorrect) {
+                                Color(0xFF277447)
+                            } else {
+                                RubyRed
+                            },
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Text(
+                            text = item.explanation,
+                            color = RubyMuted
+                        )
+                    }
                 }
             }
 
             Button(
-                enabled = selected >= 0,
+                enabled = selected.isNotEmpty(),
                 onClick = {
+
                     if (!checked) {
-                        if (selected == item.correctIndex) {
+
+                        if (isCorrect) {
                             correctCount++
                         }
+
                         checked = true
 
-                    } else if (
-                        questionIndex == questions.lastIndex
-                    ) {
+                    } else if (questionIndex == questions.lastIndex) {
+
                         finished = true
 
                     } else {
+
                         questionIndex++
-                        selected = -1
+                        selected = arrayListOf()
                         checked = false
                     }
                 },
@@ -476,14 +466,11 @@ fun PracticeContent(blockName: String) {
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Text(
-                    text = if (!checked) {
-                        "Проверить ответ"
-                    } else if (
-                        questionIndex == questions.lastIndex
-                    ) {
-                        "Посмотреть результат"
-                    } else {
-                        "Следующий вопрос"
+                    text = when {
+                        !checked -> "Проверить ответ"
+                        questionIndex == questions.lastIndex ->
+                            "Посмотреть результат"
+                        else -> "Следующий вопрос"
                     },
                     fontWeight = FontWeight.SemiBold
                 )
@@ -494,19 +481,18 @@ fun PracticeContent(blockName: String) {
     }
 }
 
-// Переключатель режимов
 @Composable
 private fun ModeButton(
-    label: String,
+    text: String,
     selected: Boolean,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Surface(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = if (selected) RubySoft else Color.White,
         border = BorderStroke(
             1.dp,
@@ -514,16 +500,15 @@ private fun ModeButton(
         )
     ) {
         Text(
-            text = label,
-            modifier = Modifier.padding(vertical = 12.dp),
-            color = if (selected) RubyDeep else RubyMuted,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center
+            text = text,
+            modifier = Modifier.padding(14.dp),
+            textAlign = TextAlign.Center,
+            color = if (selected) RubyRed else RubyInk,
+            fontWeight = FontWeight.SemiBold
         )
     }
 }
 
-// Индикатор прохождения
 @Composable
 private fun ProgressLabel(
     label: String,
@@ -533,21 +518,22 @@ private fun ProgressLabel(
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+
         Text(
-            label,
+            text = label,
             color = RubyMuted,
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.bodySmall
         )
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(7.dp)
-                .clip(RoundedCornerShape(4.dp))
+                .height(6.dp)
+                .clip(RoundedCornerShape(10.dp))
                 .background(RubySoft)
         ) {
             Box(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth(current.toFloat() / total)
                     .fillMaxHeight()
                     .background(RubyRed)
@@ -556,7 +542,6 @@ private fun ProgressLabel(
     }
 }
 
-// Компонент варианта ответа
 @Composable
 private fun AnswerOption(
     answer: String,
@@ -566,53 +551,60 @@ private fun AnswerOption(
     enabled: Boolean,
     onClick: () -> Unit
 ) {
-    val borderColor = when {
-        correct -> Color(0xFF277447)
-        wrong || selected -> RubyRed
-        else -> RubyBorder
+
+    val backgroundColor = when {
+        correct -> Color(0xFFE4F4E8)
+        wrong -> Color(0xFFFFE2E2)
+        selected -> RubySoft
+        else -> Color.White
     }
 
-    val surfaceColor = when {
-        correct -> Color(0xFFE7F4EB)
-        wrong || selected -> RubySoft
-        else -> Color.White
+    val borderColor = when {
+        correct -> Color(0xFF3A9256)
+        wrong -> RubyRed
+        selected -> RubyRed
+        else -> RubyBorder
     }
 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(
                 enabled = enabled,
                 onClick = onClick
             ),
-        shape = RoundedCornerShape(13.dp),
-        border = BorderStroke(1.dp, borderColor),
-        color = surfaceColor
+        shape = RoundedCornerShape(12.dp),
+        color = backgroundColor,
+        border = BorderStroke(1.dp, borderColor)
     ) {
+
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-                enabled = enabled
+
+            Checkbox(
+                checked = selected,
+                onCheckedChange = null,
+                enabled = enabled,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = RubyRed
+                )
             )
 
             Spacer(Modifier.width(12.dp))
 
             Text(
-                answer,
-                color = RubyInk,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f)
+                text = answer,
+                modifier = Modifier.weight(1f),
+                color = RubyInk
             )
 
             if (correct) {
                 Text(
-                    "✓",
-                    color = borderColor,
+                    text = "✓",
+                    color = Color(0xFF277447),
                     fontWeight = FontWeight.Bold
                 )
             }
