@@ -5,6 +5,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Header
 
 interface ApiService {
 
@@ -33,4 +34,16 @@ interface ApiService {
     suspend fun getCardAnswer(
         @Path("cardId") cardId: Int
     ): CardAnswerDto
+
+    @POST("/cards/{cardId}/submit_answer")
+    suspend fun submitAnswer(
+        @Path("cardId") cardId: Int,
+        @Header("Authorization") authorization: String,
+        @Body request: SubmitAnswerRequest
+    ): SubmitAnswerResponse
+
+    @GET("/progress")
+    suspend fun getProgress(
+        @Header("Authorization") authorization: String
+    ): ProgressDto
 }
