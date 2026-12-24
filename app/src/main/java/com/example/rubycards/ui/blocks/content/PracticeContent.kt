@@ -14,15 +14,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.rubycards.ui.theme.*
 import com.example.rubycards.network.CardDto
-import com.example.rubycards.network.CardAnswerDto
 import com.example.rubycards.network.RetrofitClient
+import com.example.rubycards.network.SubmitAnswerRequest
+import com.example.rubycards.utils.SessionManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 @Composable
 fun PracticeContent(blockName: String) {
@@ -45,13 +48,14 @@ fun PracticeContent(blockName: String) {
         mutableStateOf(0)
     }
 
-    // Загрузка вопросов с сервера
+    // Получаем вопросы с сервера
     LaunchedEffect(blockName, reload) {
 
         loading = true
         error = null
 
         try {
+
             questions = if (blockName == "Практика") {
 
                 api.getAllCards()
@@ -84,10 +88,12 @@ fun PracticeContent(blockName: String) {
     when {
 
         loading -> {
+
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
+
                 CircularProgressIndicator(
                     color = RubyRed
                 )
@@ -95,6 +101,7 @@ fun PracticeContent(blockName: String) {
         }
 
         error != null -> {
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -127,15 +134,18 @@ fun PracticeContent(blockName: String) {
         }
 
         questions.isEmpty() -> {
+
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
+
                 Text("В этой теме пока нет карточек")
             }
         }
 
         else -> {
+
             key(blockName, questions.map { it.id }) {
                 PracticeSession(questions)
             }
@@ -146,10 +156,11 @@ fun PracticeContent(blockName: String) {
 @Composable
 private fun PracticeSession(questions: List<CardDto>) {
 
+    val context = LocalContext.current
     val api = RetrofitClient.apiService
     val scope = rememberCoroutineScope()
 
-    // Режим: карточки или тест
+    // Режим обучения
     var mode by rememberSaveable {
         mutableStateOf(0)
     }
@@ -184,7 +195,7 @@ private fun PracticeSession(questions: List<CardDto>) {
         mutableStateOf(false)
     }
 
-    // Ответы для режима карточек
+    // Ответы для карточек
     var flashAnswers by rememberSaveable {
         mutableStateOf(arrayListOf<String>())
     }
@@ -193,13 +204,17 @@ private fun PracticeSession(questions: List<CardDto>) {
         mutableStateOf("")
     }
 
-    // Ответы для режима тестирования
+    // Результаты проверки на сервере
     var testCorrectOptions by rememberSaveable {
         mutableStateOf(arrayListOf<Int>())
     }
 
     var testExplanation by rememberSaveable {
         mutableStateOf("")
+    }
+
+    var isCorrect by rememberSaveable {
+        mutableStateOf(false)
     }
 
     var answerLoading by remember {
@@ -210,11 +225,8 @@ private fun PracticeSession(questions: List<CardDto>) {
         mutableStateOf<String?>(null)
     }
 
-    // Получение правильного ответа с сервера
-    fun loadAnswer(
-        cardId: Int,
-        onSuccess: (CardAnswerDto) -> Unit
-    ) {
+    // Выполнение сетевого запроса
+    fun runRequest(action: suspend () -> Unit) {
 
         if (answerLoading) return
 
@@ -225,23 +237,82 @@ private fun PracticeSession(questions: List<CardDto>) {
 
             try {
 
-                val response = api.getCardAnswer(cardId)
-
-                onSuccess(response)
+                action()
 
             } catch (e: CancellationException) {
 
                 throw e
 
+            } catch (e: HttpException) {
+
+                answerError = if (e.code() == 401) {
+
+                    "Необходима повторная авторизация"
+
+                } else {
+
+                    "Ошибка сервера: ${e.code()}"
+                }
+
             } catch (e: Exception) {
 
-                answerError =
-                    "Не удалось получить ответ. Попробуй снова."
+                answerError = "Ошибка соединения. Попробуй снова."
 
             } finally {
 
                 answerLoading = false
             }
+        }
+    }
+
+    // Получение ответа в режиме карточек
+    fun revealAnswer(cardId: Int) {
+
+        runRequest {
+
+            val response = api.getCardAnswer(cardId)
+
+            flashAnswers = ArrayList(response.correctAnswers)
+            flashExplanation = response.explanation
+            revealed = true
+        }
+    }
+
+    // Проверка ответа и сохранение результата
+    fun submitAnswer(cardId: Int) {
+
+        val token = SessionManager.getAuthToken(context)
+
+        if (token.isNullOrBlank()) {
+
+            answerError = "Необходима авторизация"
+            return
+        }
+
+        val selectedOptions = selected.toList()
+
+        runRequest {
+
+            val response = api.submitAnswer(
+                cardId = cardId,
+                authorization = "Bearer $token",
+                request = SubmitAnswerRequest(
+                    selectedOptions = selectedOptions
+                )
+            )
+
+            testCorrectOptions =
+                ArrayList(response.correctOptions)
+
+            testExplanation = response.explanation
+
+            isCorrect = response.correct
+
+            if (isCorrect) {
+                correctCount++
+            }
+
+            checked = true
         }
     }
 
@@ -253,7 +324,7 @@ private fun PracticeSession(questions: List<CardDto>) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
-        // Переключение режимов
+        // Переключение между карточками и тестом
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -264,6 +335,7 @@ private fun PracticeSession(questions: List<CardDto>) {
                 modifier = Modifier.weight(1f),
                 enabled = !answerLoading
             ) {
+
                 mode = 0
                 answerError = null
             }
@@ -274,6 +346,7 @@ private fun PracticeSession(questions: List<CardDto>) {
                 modifier = Modifier.weight(1f),
                 enabled = !answerLoading
             ) {
+
                 mode = 1
                 answerError = null
             }
@@ -352,13 +425,17 @@ private fun PracticeSession(questions: List<CardDto>) {
 
             Button(
                 enabled = !answerLoading,
+
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
+
                 shape = RoundedCornerShape(14.dp),
+
                 colors = ButtonDefaults.buttonColors(
                     containerColor = RubyRed
                 ),
+
                 onClick = {
 
                     if (revealed) {
@@ -367,23 +444,18 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                     } else {
 
-                        loadAnswer(item.id) { answer ->
-
-                            flashAnswers =
-                                ArrayList(answer.correctAnswers)
-
-                            flashExplanation = answer.explanation
-
-                            revealed = true
-                        }
+                        revealAnswer(item.id)
                     }
                 }
             ) {
 
                 Text(
                     text = when {
+
                         answerLoading -> "Загрузка..."
+
                         revealed -> "Скрыть ответ"
+
                         else -> "Показать ответ"
                     },
                     fontWeight = FontWeight.SemiBold
@@ -396,6 +468,7 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                 OutlinedButton(
                     onClick = {
+
                         cardIndex--
                         revealed = false
                         answerError = null
@@ -403,18 +476,22 @@ private fun PracticeSession(questions: List<CardDto>) {
                     enabled = cardIndex > 0 && !answerLoading,
                     modifier = Modifier.weight(1f)
                 ) {
+
                     Text("Назад")
                 }
 
                 OutlinedButton(
                     onClick = {
+
                         cardIndex = (cardIndex + 1) % questions.size
+
                         revealed = false
                         answerError = null
                     },
                     enabled = !answerLoading,
                     modifier = Modifier.weight(1f)
                 ) {
+
                     Text(
                         if (cardIndex == questions.lastIndex)
                             "Сначала"
@@ -424,7 +501,7 @@ private fun PracticeSession(questions: List<CardDto>) {
                 }
             }
 
-            // Экран результатов
+            // Экран результатов теста
         } else if (finished) {
 
             RubyCard {
@@ -456,12 +533,27 @@ private fun PracticeSession(questions: List<CardDto>) {
                         color = RubyMuted
                     )
 
+                    ProfileTestProgress(
+                        correctCount = correctCount,
+                        total = questions.size
+                    )
+
                     Text(
                         text = if (correctCount == questions.size) {
+
                             "Отличная работа!"
+
                         } else {
+
                             "Повтори карточки и попробуй снова."
                         },
+                        textAlign = TextAlign.Center
+                    )
+
+                    Text(
+                        text = "Результаты сохранены в профиле",
+                        color = RubyMuted,
+                        style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -475,6 +567,7 @@ private fun PracticeSession(questions: List<CardDto>) {
                     selected = arrayListOf()
                     testCorrectOptions = arrayListOf()
                     testExplanation = ""
+                    isCorrect = false
                     checked = false
                     correctCount = 0
                     finished = false
@@ -486,6 +579,7 @@ private fun PracticeSession(questions: List<CardDto>) {
                 onClick = { mode = 0 },
                 modifier = Modifier.fillMaxWidth()
             ) {
+
                 Text("Вернуться к карточкам")
             }
 
@@ -493,9 +587,6 @@ private fun PracticeSession(questions: List<CardDto>) {
         } else {
 
             val item = questions[questionIndex]
-
-            val isCorrect = checked &&
-                    selected.toSet() == testCorrectOptions.toSet()
 
             ProgressLabel(
                 label = "Вопрос ${questionIndex + 1} из ${questions.size}",
@@ -526,6 +617,7 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                         AnswerOption(
                             answer = answer,
+
                             selected = index in selected,
 
                             correct = checked &&
@@ -559,15 +651,23 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                         Text(
                             text = if (isCorrect) {
+
                                 "Правильно!"
+
                             } else {
+
                                 "Неверный ответ"
                             },
+
                             color = if (isCorrect) {
+
                                 Color(0xFF277447)
+
                             } else {
+
                                 RubyRed
                             },
+
                             fontWeight = FontWeight.Bold
                         )
 
@@ -596,22 +696,7 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                     if (!checked) {
 
-                        loadAnswer(item.id) { answer ->
-
-                            testCorrectOptions =
-                                ArrayList(answer.correctOptions)
-
-                            testExplanation = answer.explanation
-
-                            if (
-                                selected.toSet() ==
-                                answer.correctOptions.toSet()
-                            ) {
-                                correctCount++
-                            }
-
-                            checked = true
-                        }
+                        submitAnswer(item.id)
 
                     } else if (questionIndex == questions.lastIndex) {
 
@@ -620,10 +705,13 @@ private fun PracticeSession(questions: List<CardDto>) {
                     } else {
 
                         questionIndex++
+
                         selected = arrayListOf()
                         testCorrectOptions = arrayListOf()
                         testExplanation = ""
+
                         checked = false
+                        isCorrect = false
                         answerError = null
                     }
                 }
@@ -631,7 +719,8 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                 Text(
                     text = when {
-                        answerLoading -> "Загрузка..."
+
+                        answerLoading -> "Проверяем ответ..."
 
                         !checked -> "Проверить ответ"
 
@@ -640,12 +729,12 @@ private fun PracticeSession(questions: List<CardDto>) {
 
                         else -> "Следующий вопрос"
                     },
+
                     fontWeight = FontWeight.SemiBold
                 )
             }
         }
 
-        // Отображение ошибки при получении ответа
         if (answerError != null) {
 
             Text(
@@ -658,7 +747,7 @@ private fun PracticeSession(questions: List<CardDto>) {
     }
 }
 
-// Переключатель режима обучения
+// Переключатель режима
 @Composable
 private fun ModeButton(
     text: String,
@@ -732,7 +821,7 @@ private fun ProgressLabel(
     }
 }
 
-// Вариант ответа с возможностью множественного выбора
+// Вариант ответа
 @Composable
 private fun AnswerOption(
     answer: String,
@@ -744,16 +833,24 @@ private fun AnswerOption(
 ) {
 
     val backgroundColor = when {
+
         correct -> Color(0xFFE4F4E8)
+
         wrong -> Color(0xFFFFE2E2)
+
         selected -> RubySoft
+
         else -> Color.White
     }
 
     val borderColor = when {
+
         correct -> Color(0xFF3A9256)
+
         wrong -> RubyRed
+
         selected -> RubyRed
+
         else -> RubyBorder
     }
 
@@ -806,6 +903,54 @@ private fun AnswerOption(
                     fontWeight = FontWeight.Bold
                 )
             }
+        }
+    }
+}
+
+// Процент правильных ответов после теста
+@Composable
+private fun ProfileTestProgress(
+    correctCount: Int,
+    total: Int
+) {
+
+    val percent = if (total == 0) {
+
+        0
+
+    } else {
+
+        (correctCount * 100f / total).toInt()
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+
+        Text(
+            text = "$percent%",
+            color = RubyRed,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(8.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(RubySoft)
+        ) {
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(percent / 100f)
+                    .fillMaxHeight()
+                    .background(RubyRed)
+            )
         }
     }
 }
