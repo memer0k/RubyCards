@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -15,6 +16,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.rubycards.network.ProgressDto
 import com.example.rubycards.network.RetrofitClient
+import com.example.rubycards.ui.leaderboard.LeaderboardScreen
 import com.example.rubycards.ui.theme.*
 import com.example.rubycards.utils.SessionManager
 import kotlinx.coroutines.CancellationException
@@ -22,6 +24,19 @@ import retrofit2.HttpException
 
 @Composable
 fun ProfileScreen(onBack: () -> Unit) {
+
+    var showLeaderboard by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    if (showLeaderboard) {
+
+        LeaderboardScreen(
+            onBack = { showLeaderboard = false }
+        )
+
+        return
+    }
 
     val context = LocalContext.current
 
@@ -51,7 +66,6 @@ fun ProfileScreen(onBack: () -> Unit) {
         mutableStateOf(0)
     }
 
-    // Загрузка статистики пользователя
     LaunchedEffect(token, reload) {
 
         loading = true
@@ -77,7 +91,7 @@ fun ProfileScreen(onBack: () -> Unit) {
         } catch (e: HttpException) {
 
             error = if (e.code() == 401) {
-                "Сессия недействительна. Войди в аккаунт повторно."
+                "Войди в аккаунт повторно"
             } else {
                 "Ошибка сервера: ${e.code()}"
             }
@@ -96,7 +110,6 @@ fun ProfileScreen(onBack: () -> Unit) {
 
         RubyHeader("Профиль", onBack)
 
-        // Информация о пользователе
         RubyCard {
 
             Column(
@@ -133,11 +146,18 @@ fun ProfileScreen(onBack: () -> Unit) {
 
                 Text(
                     text = email,
-                    color = RubyMuted,
-                    style = MaterialTheme.typography.bodyMedium
+                    color = RubyMuted
                 )
             }
         }
+
+        // Переход в таблицу лидеров
+        RubyButton(
+            text = "Таблица лидеров",
+            onClick = {
+                showLeaderboard = true
+            }
+        )
 
         RubySectionTitle("Моё обучение")
 
@@ -183,7 +203,6 @@ fun ProfileScreen(onBack: () -> Unit) {
 
                 statistics?.let { stats ->
 
-                    // Общий прогресс
                     RubyCard {
 
                         Row(
@@ -196,15 +215,15 @@ fun ProfileScreen(onBack: () -> Unit) {
 
                             Text(
                                 text = "Общий прогресс",
-                                color = RubyInk,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = RubyInk
                             )
 
                             Text(
                                 text = "${stats.progress}%",
                                 color = RubyRed,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleLarge
                             )
                         }
 
@@ -216,12 +235,10 @@ fun ProfileScreen(onBack: () -> Unit) {
 
                         Text(
                             text = "Изучено ${stats.learnedCards} из ${stats.totalCards} карточек",
-                            color = RubyMuted,
-                            style = MaterialTheme.typography.bodySmall
+                            color = RubyMuted
                         )
                     }
 
-                    // Основная статистика
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement =
@@ -299,30 +316,21 @@ fun ProfileScreen(onBack: () -> Unit) {
 
         RubyCard {
 
-            RubyInfoRow(
-                "Электронная почта",
-                email
-            )
+            RubyInfoRow("Электронная почта", email)
 
-            HorizontalDivider(
-                color = RubyBorder
-            )
+            HorizontalDivider(color = RubyBorder)
 
             RubyInfoRow(
                 "Сессия",
-                if (SessionManager.isLoggedIn(context)) {
+                if (SessionManager.isLoggedIn(context))
                     "Активна"
-                } else {
+                else
                     "Не активна"
-                }
             )
         }
-
-        Spacer(Modifier.height(16.dp))
     }
 }
 
-// Карточка отдельного показателя статистики
 @Composable
 private fun StatItem(
     title: String,
@@ -356,7 +364,6 @@ private fun StatItem(
     }
 }
 
-// Прогресс отдельной темы
 @Composable
 private fun TopicProgressItem(
     name: String,
@@ -377,8 +384,8 @@ private fun TopicProgressItem(
             Text(
                 text = name,
                 modifier = Modifier.weight(1f),
-                color = RubyInk,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                color = RubyInk
             )
 
             Text(
@@ -398,7 +405,6 @@ private fun TopicProgressItem(
     }
 }
 
-// Индикатор прогресса
 @Composable
 private fun ProfileProgressBar(progress: Int) {
 
