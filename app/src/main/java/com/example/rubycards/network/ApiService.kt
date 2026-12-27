@@ -24,7 +24,7 @@ interface ApiService {
     ): Response<AuthResponse>
 
 
-    // Темы и учебные карточки
+    // Учебные темы
 
     @GET("/topics")
     suspend fun getTopics(): List<TopicDto>
@@ -33,6 +33,9 @@ interface ApiService {
     suspend fun getTopicCards(
         @Path("topicId") topicId: Int
     ): List<CardDto>
+
+
+    // Учебные карточки
 
     @GET("/cards")
     suspend fun getAllCards(): List<CardDto>
@@ -50,7 +53,7 @@ interface ApiService {
     ): SubmitAnswerResponse
 
 
-    // Прогресс
+    // Прогресс пользователя
 
     @GET("/progress")
     suspend fun getProgress(
@@ -98,7 +101,7 @@ interface ApiService {
     ): PersonalAnswerResponse
 
 
-    // Избранное
+    // Избранные карточки
 
     @GET("/favorites")
     suspend fun getFavorites(
@@ -116,4 +119,12 @@ interface ApiService {
         @Path("cardId") cardId: Int,
         @Header("Authorization") authorization: String
     ): Response<Unit>
+
+
+    // Работа над ошибками
+
+    @GET("/mistakes")
+    suspend fun getMistakes(
+        @Header("Authorization") authorization: String
+    ): List<CardDto>
 }

@@ -13,6 +13,7 @@ import com.example.rubycards.ui.profile.ProfileScreen
 import com.example.rubycards.ui.settings.SettingsScreen
 import com.example.rubycards.ui.personal.PersonalCardsScreen
 import com.example.rubycards.ui.favorites.FavoritesScreen
+import com.example.rubycards.ui.mistakes.MistakesScreen
 import com.example.rubycards.ui.theme.RubyCardsTheme
 import com.example.rubycards.utils.SessionManager
 
@@ -31,42 +32,28 @@ class MainActivity : ComponentActivity() {
                 val isLoggedIn =
                     SessionManager.isLoggedIn(this)
 
-
                 var currentScreen by remember {
-
                     mutableStateOf(
-
-                        if (isLoggedIn)
-
-                            "main"
-
-                        else
-
-                            "login"
+                        if (isLoggedIn) "main"
+                        else "login"
                     )
                 }
 
-
                 var selectedBlockName by remember {
-
                     mutableStateOf("")
                 }
 
-
                 when (currentScreen) {
-
 
                     // Авторизация
 
                     "login" -> LoginScreen(
 
                         onNavigateToRegister = {
-
                             currentScreen = "register"
                         },
 
                         onLoginSuccess = {
-
                             currentScreen = "main"
                         }
                     )
@@ -77,12 +64,10 @@ class MainActivity : ComponentActivity() {
                     "register" -> RegisterScreen(
 
                         onNavigateToLogin = {
-
                             currentScreen = "login"
                         },
 
                         onRegisterSuccess = {
-
                             currentScreen = "main"
                         }
                     )
@@ -100,12 +85,10 @@ class MainActivity : ComponentActivity() {
                         },
 
                         onProfileClick = {
-
                             currentScreen = "profile"
                         },
 
                         onSettingsClick = {
-
                             currentScreen = "settings"
                         },
 
@@ -113,18 +96,17 @@ class MainActivity : ComponentActivity() {
 
                             when (blockName) {
 
-
                                 "Мои карточки" -> {
-
                                     currentScreen = "personal_cards"
                                 }
 
-
                                 "Избранное" -> {
-
                                     currentScreen = "favorites"
                                 }
 
+                                "Работа над ошибками" -> {
+                                    currentScreen = "mistakes"
+                                }
 
                                 else -> {
 
@@ -142,7 +124,6 @@ class MainActivity : ComponentActivity() {
                     "profile" -> ProfileScreen(
 
                         onBack = {
-
                             currentScreen = "main"
                         }
                     )
@@ -153,7 +134,6 @@ class MainActivity : ComponentActivity() {
                     "settings" -> SettingsScreen(
 
                         onBack = {
-
                             currentScreen = "main"
                         },
 
@@ -166,14 +146,13 @@ class MainActivity : ComponentActivity() {
                     )
 
 
-                    // Раздел обучения
+                    // Учебные разделы
 
                     "block_detail" -> BlockDetailScreen(
 
                         blockName = selectedBlockName,
 
                         onBack = {
-
                             currentScreen = "main"
                         }
                     )
@@ -184,18 +163,26 @@ class MainActivity : ComponentActivity() {
                     "personal_cards" -> PersonalCardsScreen(
 
                         onBack = {
-
                             currentScreen = "main"
                         }
                     )
 
 
-                    // Избранные карточки
+                    // Избранное
 
                     "favorites" -> FavoritesScreen(
 
                         onBack = {
+                            currentScreen = "main"
+                        }
+                    )
 
+
+                    // Работа над ошибками
+
+                    "mistakes" -> MistakesScreen(
+
+                        onBack = {
                             currentScreen = "main"
                         }
                     )

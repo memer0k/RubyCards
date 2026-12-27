@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -86,7 +87,8 @@ fun MainScreen(
         Row(
             modifier = Modifier.fillMaxWidth(),
 
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment =
+                Alignment.CenterVertically
         ) {
 
             Text(
@@ -96,7 +98,8 @@ fun MainScreen(
 
                 fontWeight = FontWeight.Bold,
 
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme
+                    .typography.headlineSmall,
 
                 modifier = Modifier.weight(1f)
             )
@@ -104,14 +107,19 @@ fun MainScreen(
 
             Surface(
                 shape = RoundedCornerShape(15.dp),
+
                 color = RubySoft
             ) {
 
-                IconButton(onClick = onProfileClick) {
+                IconButton(
+                    onClick = onProfileClick
+                ) {
 
                     Icon(
                         imageVector = Icons.Default.Person,
+
                         contentDescription = "Профиль",
+
                         tint = RubyRed
                     )
                 }
@@ -123,14 +131,19 @@ fun MainScreen(
 
             Surface(
                 shape = RoundedCornerShape(15.dp),
+
                 color = RubySoft
             ) {
 
-                IconButton(onClick = onSettingsClick) {
+                IconButton(
+                    onClick = onSettingsClick
+                ) {
 
                     Icon(
                         imageVector = Icons.Default.Settings,
+
                         contentDescription = "Настройки",
+
                         tint = RubyRed
                     )
                 }
@@ -159,7 +172,8 @@ fun MainScreen(
 
                 fontWeight = FontWeight.Bold,
 
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme
+                    .typography.headlineSmall
             )
 
 
@@ -171,12 +185,16 @@ fun MainScreen(
 
                 color = Color.White.copy(alpha = 0.92f),
 
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme
+                    .typography.bodyMedium
             )
         }
 
 
-        // Избранное
+        // Быстрый доступ
+
+        RubySectionTitle("Повторение")
+
 
         BlockCard(
 
@@ -193,7 +211,22 @@ fun MainScreen(
         )
 
 
-        // Учебные разделы
+        BlockCard(
+
+            block = BlockItem(
+                8,
+                "Работа над ошибками",
+                "Повтори вопросы с неправильными ответами"
+            ),
+
+            onClick = {
+
+                onBlockClick("Работа над ошибками")
+            }
+        )
+
+
+        // Основные учебные разделы
 
         RubySectionTitle("Учебные разделы")
 
@@ -201,6 +234,7 @@ fun MainScreen(
         blocks.forEach { block ->
 
             BlockCard(
+
                 block = block,
 
                 onClick = {
@@ -261,6 +295,7 @@ fun BlockCard(
 ) {
 
     Card(
+
         onClick = onClick,
 
         modifier = Modifier.fillMaxWidth(),
@@ -282,7 +317,8 @@ fun BlockCard(
                 .fillMaxWidth()
                 .padding(16.dp),
 
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment =
+                Alignment.CenterVertically
         ) {
 
             Box(
@@ -294,7 +330,11 @@ fun BlockCard(
                     .clip(RoundedCornerShape(4.dp))
                     .background(
 
-                        if (block.id == 1 || block.id == 7)
+                        if (
+                            block.id == 1 ||
+                            block.id == 7 ||
+                            block.id == 8
+                        )
 
                             RubyRed
 
@@ -308,21 +348,40 @@ fun BlockCard(
             Spacer(Modifier.width(14.dp))
 
 
-            // Иконка раздела избранного
+            // Иконки дополнительных разделов
 
-            if (block.id == 7) {
+            when (block.id) {
 
-                Icon(
-                    imageVector = Icons.Default.Star,
+                7 -> {
 
-                    contentDescription = null,
+                    Icon(
+                        imageVector = Icons.Default.Star,
 
-                    tint = Color(0xFFFFC107),
+                        contentDescription = null,
 
-                    modifier = Modifier.size(28.dp)
-                )
+                        tint = Color(0xFFFFC107),
 
-                Spacer(Modifier.width(12.dp))
+                        modifier = Modifier.size(28.dp)
+                    )
+
+                    Spacer(Modifier.width(12.dp))
+                }
+
+
+                8 -> {
+
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+
+                        contentDescription = null,
+
+                        tint = RubyRed,
+
+                        modifier = Modifier.size(28.dp)
+                    )
+
+                    Spacer(Modifier.width(12.dp))
+                }
             }
 
 
@@ -337,7 +396,8 @@ fun BlockCard(
 
                     fontWeight = FontWeight.SemiBold,
 
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme
+                        .typography.titleMedium
                 )
 
 
@@ -349,7 +409,8 @@ fun BlockCard(
 
                     color = RubyMuted,
 
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme
+                        .typography.bodySmall
                 )
             }
 
@@ -362,7 +423,8 @@ fun BlockCard(
 
                 color = RubyRed,
 
-                style = MaterialTheme.typography.headlineSmall
+                style = MaterialTheme
+                    .typography.headlineSmall
             )
         }
     }
