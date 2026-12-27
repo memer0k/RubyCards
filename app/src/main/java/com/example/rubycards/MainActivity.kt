@@ -12,6 +12,7 @@ import com.example.rubycards.ui.main.MainScreen
 import com.example.rubycards.ui.profile.ProfileScreen
 import com.example.rubycards.ui.settings.SettingsScreen
 import com.example.rubycards.ui.personal.PersonalCardsScreen
+import com.example.rubycards.ui.favorites.FavoritesScreen
 import com.example.rubycards.ui.theme.RubyCardsTheme
 import com.example.rubycards.utils.SessionManager
 
@@ -32,7 +33,8 @@ class MainActivity : ComponentActivity() {
 
                 var currentScreen by remember {
                     mutableStateOf(
-                        if (isLoggedIn) "main" else "login"
+                        if (isLoggedIn) "main"
+                        else "login"
                     )
                 }
 
@@ -43,27 +45,35 @@ class MainActivity : ComponentActivity() {
                 when (currentScreen) {
 
                     "login" -> LoginScreen(
+
                         onNavigateToRegister = {
                             currentScreen = "register"
                         },
+
                         onLoginSuccess = {
                             currentScreen = "main"
                         }
                     )
 
+
                     "register" -> RegisterScreen(
+
                         onNavigateToLogin = {
                             currentScreen = "login"
                         },
+
                         onRegisterSuccess = {
                             currentScreen = "main"
                         }
                     )
 
+
                     "main" -> MainScreen(
 
                         onLogout = {
+
                             SessionManager.logout(this)
+
                             currentScreen = "login"
                         },
 
@@ -77,42 +87,70 @@ class MainActivity : ComponentActivity() {
 
                         onBlockClick = { blockName ->
 
-                            if (blockName == "Мои карточки") {
+                            when (blockName) {
 
-                                currentScreen = "personal_cards"
+                                "Мои карточки" -> {
+                                    currentScreen = "personal_cards"
+                                }
 
-                            } else {
+                                "Избранное" -> {
+                                    currentScreen = "favorites"
+                                }
 
-                                selectedBlockName = blockName
-                                currentScreen = "block_detail"
+                                else -> {
+
+                                    selectedBlockName = blockName
+
+                                    currentScreen = "block_detail"
+                                }
                             }
                         }
                     )
 
+
                     "profile" -> ProfileScreen(
+
                         onBack = {
                             currentScreen = "main"
                         }
                     )
 
+
                     "settings" -> SettingsScreen(
+
                         onBack = {
                             currentScreen = "main"
                         },
+
                         onLogout = {
+
                             SessionManager.logout(this)
+
                             currentScreen = "login"
                         }
                     )
 
+
                     "block_detail" -> BlockDetailScreen(
+
                         blockName = selectedBlockName,
+
                         onBack = {
                             currentScreen = "main"
                         }
                     )
 
+
                     "personal_cards" -> PersonalCardsScreen(
+
+                        onBack = {
+                            currentScreen = "main"
+                        }
+                    )
+
+
+                    "favorites" -> FavoritesScreen(
+
                         onBack = {
                             currentScreen = "main"
                         }

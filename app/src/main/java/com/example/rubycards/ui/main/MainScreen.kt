@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,11 +21,13 @@ import androidx.compose.ui.unit.dp
 import com.example.rubycards.ui.theme.*
 import com.example.rubycards.utils.SessionManager
 
+
 data class BlockItem(
     val id: Int,
     val title: String,
     val description: String
 )
+
 
 @Composable
 fun MainScreen(
@@ -36,31 +39,38 @@ fun MainScreen(
 
     val context = LocalContext.current
 
-    val userName = SessionManager.getUserName(context)
+    val userName = SessionManager
+        .getUserName(context)
         .orEmpty()
         .ifBlank { "Друг" }
 
+
     val blocks = listOf(
+
         BlockItem(
             1,
             "Введение в Ruby",
             "Знакомство с языком и его особенностями"
         ),
+
         BlockItem(
             2,
             "Основы Ruby",
             "Переменные, методы, классы и объекты"
         ),
+
         BlockItem(
             3,
             "Работа с данными",
             "Массивы, хэши, файлы и базы данных"
         ),
+
         BlockItem(
             4,
             "Веб-разработка",
             "Rails, Sinatra и веб-приложения"
         ),
+
         BlockItem(
             5,
             "Практика",
@@ -68,7 +78,10 @@ fun MainScreen(
         )
     )
 
+
     RubyScreen {
+
+        // Верхняя панель
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -83,38 +96,48 @@ fun MainScreen(
                 modifier = Modifier.weight(1f)
             )
 
+
             Surface(
                 shape = RoundedCornerShape(15.dp),
                 color = RubySoft
             ) {
 
-                IconButton(onClick = onProfileClick) {
+                IconButton(
+                    onClick = onProfileClick
+                ) {
 
                     Icon(
-                        Icons.Default.Person,
+                        imageVector = Icons.Default.Person,
                         contentDescription = "Профиль",
                         tint = RubyRed
                     )
                 }
             }
 
+
             Spacer(Modifier.width(8.dp))
+
 
             Surface(
                 shape = RoundedCornerShape(15.dp),
                 color = RubySoft
             ) {
 
-                IconButton(onClick = onSettingsClick) {
+                IconButton(
+                    onClick = onSettingsClick
+                ) {
 
                     Icon(
-                        Icons.Default.Settings,
+                        imageVector = Icons.Default.Settings,
                         contentDescription = "Настройки",
                         tint = RubyRed
                     )
                 }
             }
         }
+
+
+        // Приветствие пользователя
 
         Column(
             modifier = Modifier
@@ -144,6 +167,9 @@ fun MainScreen(
             )
         }
 
+
+        // Основные учебные разделы
+
         RubySectionTitle("Учебные разделы")
 
         blocks.forEach { block ->
@@ -156,22 +182,46 @@ fun MainScreen(
             )
         }
 
+
+        // Дополнительные возможности
+
         RubySectionTitle("Личное обучение")
+
 
         BlockCard(
             block = BlockItem(
-                id = 6,
-                title = "Мои карточки",
-                description = "Создавай собственные учебные вопросы"
+                6,
+                "Мои карточки",
+                "Создавай собственные учебные вопросы"
             ),
+
             onClick = {
                 onBlockClick("Мои карточки")
             }
         )
 
+
+        BlockCard(
+            block = BlockItem(
+                7,
+                "Избранное",
+                "Сохраняй и повторяй важные карточки"
+            ),
+
+            onClick = {
+                onBlockClick("Избранное")
+            }
+        )
+
+
+        // Выход из аккаунта
+
         TextButton(
             onClick = onLogout,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+
+            modifier = Modifier.align(
+                Alignment.CenterHorizontally
+            )
         ) {
 
             Text(
@@ -183,6 +233,7 @@ fun MainScreen(
     }
 }
 
+
 @Composable
 fun BlockCard(
     block: BlockItem,
@@ -191,9 +242,16 @@ fun BlockCard(
 
     Card(
         onClick = onClick,
+
         modifier = Modifier.fillMaxWidth(),
+
         shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.dp, RubyBorder),
+
+        border = BorderStroke(
+            1.dp,
+            RubyBorder
+        ),
+
         colors = CardDefaults.cardColors(
             containerColor = Color.White
         )
@@ -203,22 +261,41 @@ fun BlockCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
+
             verticalAlignment = Alignment.CenterVertically
         ) {
 
             Box(
                 modifier = Modifier
-                    .size(width = 5.dp, height = 50.dp)
+                    .size(
+                        width = 5.dp,
+                        height = 50.dp
+                    )
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        if (block.id == 1 || block.id == 6)
+                        if (block.id == 1)
                             RubyRed
                         else
                             RubySoft
                     )
             )
 
+
             Spacer(Modifier.width(14.dp))
+
+
+            if (block.id == 7) {
+
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = RubyRed,
+                    modifier = Modifier.size(28.dp)
+                )
+
+                Spacer(Modifier.width(12.dp))
+            }
+
 
             Column(
                 modifier = Modifier.weight(1f)
@@ -240,7 +317,9 @@ fun BlockCard(
                 )
             }
 
+
             Spacer(Modifier.width(12.dp))
+
 
             Text(
                 text = "›",
