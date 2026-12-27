@@ -33,37 +33,85 @@ fun MainScreen(
     onSettingsClick: () -> Unit,
     onBlockClick: (String) -> Unit
 ) {
+
     val context = LocalContext.current
-    val userName = SessionManager.getUserName(context).orEmpty().ifBlank { "Друг" }
+
+    val userName = SessionManager.getUserName(context)
+        .orEmpty()
+        .ifBlank { "Друг" }
+
     val blocks = listOf(
-        BlockItem(1, "Введение в Ruby", "Знакомство с языком и его особенностями"),
-        BlockItem(2, "Основы Ruby", "Переменные, методы, классы и объекты"),
-        BlockItem(3, "Работа с данными", "Массивы, хэши, файлы и базы данных"),
-        BlockItem(4, "Веб-разработка", "Rails, Sinatra и веб-приложения"),
-        BlockItem(5, "Практика", "Задания для самостоятельной работы")
+        BlockItem(
+            1,
+            "Введение в Ruby",
+            "Знакомство с языком и его особенностями"
+        ),
+        BlockItem(
+            2,
+            "Основы Ruby",
+            "Переменные, методы, классы и объекты"
+        ),
+        BlockItem(
+            3,
+            "Работа с данными",
+            "Массивы, хэши, файлы и базы данных"
+        ),
+        BlockItem(
+            4,
+            "Веб-разработка",
+            "Rails, Sinatra и веб-приложения"
+        ),
+        BlockItem(
+            5,
+            "Практика",
+            "Задания для самостоятельной работы"
+        )
     )
 
     RubyScreen {
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Text(
-                "RubyCards",
+                text = "RubyCards",
                 color = RubyDeep,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.weight(1f)
             )
-            Surface(shape = RoundedCornerShape(15.dp), color = RubySoft) {
+
+            Surface(
+                shape = RoundedCornerShape(15.dp),
+                color = RubySoft
+            ) {
+
                 IconButton(onClick = onProfileClick) {
-                    Icon(Icons.Default.Person, contentDescription = "Профиль", tint = RubyRed)
+
+                    Icon(
+                        Icons.Default.Person,
+                        contentDescription = "Профиль",
+                        tint = RubyRed
+                    )
                 }
             }
+
             Spacer(Modifier.width(8.dp))
-            Surface(shape = RoundedCornerShape(15.dp), color = RubySoft) {
+
+            Surface(
+                shape = RoundedCornerShape(15.dp),
+                color = RubySoft
+            ) {
+
                 IconButton(onClick = onSettingsClick) {
-                    Icon(Icons.Default.Settings, contentDescription = "Настройки", tint = RubyRed)
+
+                    Icon(
+                        Icons.Default.Settings,
+                        contentDescription = "Настройки",
+                        tint = RubyRed
+                    )
                 }
             }
         }
@@ -72,16 +120,23 @@ fun MainScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .background(Brush.linearGradient(listOf(RubyRed, RubyDeep)))
+                .background(
+                    Brush.linearGradient(
+                        listOf(RubyRed, RubyDeep)
+                    )
+                )
                 .padding(22.dp)
         ) {
+
             Text(
                 text = "Привет, $userName!",
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.headlineSmall
             )
+
             Spacer(Modifier.height(8.dp))
+
             Text(
                 text = "Выбери раздел и начни изучать Ruby в своём темпе.",
                 color = Color.White.copy(alpha = 0.92f),
@@ -92,51 +147,106 @@ fun MainScreen(
         RubySectionTitle("Учебные разделы")
 
         blocks.forEach { block ->
-            BlockCard(block = block, onClick = { onBlockClick(block.title) })
+
+            BlockCard(
+                block = block,
+                onClick = {
+                    onBlockClick(block.title)
+                }
+            )
         }
 
-        TextButton(onClick = onLogout, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text("Выйти из аккаунта", color = RubyDeep, fontWeight = FontWeight.Medium)
+        RubySectionTitle("Личное обучение")
+
+        BlockCard(
+            block = BlockItem(
+                id = 6,
+                title = "Мои карточки",
+                description = "Создавай собственные учебные вопросы"
+            ),
+            onClick = {
+                onBlockClick("Мои карточки")
+            }
+        )
+
+        TextButton(
+            onClick = onLogout,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        ) {
+
+            Text(
+                text = "Выйти из аккаунта",
+                color = RubyDeep,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
 
 @Composable
-fun BlockCard(block: BlockItem, onClick: () -> Unit) {
+fun BlockCard(
+    block: BlockItem,
+    onClick: () -> Unit
+) {
+
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         border = BorderStroke(1.dp, RubyBorder),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
     ) {
+
         Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Box(
                 modifier = Modifier
                     .size(width = 5.dp, height = 50.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(if (block.id == 1) RubyRed else RubySoft)
+                    .background(
+                        if (block.id == 1 || block.id == 6)
+                            RubyRed
+                        else
+                            RubySoft
+                    )
             )
+
             Spacer(Modifier.width(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
+
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+
                 Text(
                     text = block.title,
                     color = RubyInk,
                     fontWeight = FontWeight.SemiBold,
                     style = MaterialTheme.typography.titleMedium
                 )
+
                 Spacer(Modifier.height(4.dp))
+
                 Text(
                     text = block.description,
                     color = RubyMuted,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
+
             Spacer(Modifier.width(12.dp))
-            Text("›", color = RubyRed, style = MaterialTheme.typography.headlineSmall)
+
+            Text(
+                text = "›",
+                color = RubyRed,
+                style = MaterialTheme.typography.headlineSmall
+            )
         }
     }
 }

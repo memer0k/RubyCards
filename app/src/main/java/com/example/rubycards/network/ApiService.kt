@@ -4,6 +4,8 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PATCH
+import retrofit2.http.DELETE
 import retrofit2.http.Path
 import retrofit2.http.Header
 
@@ -46,4 +48,43 @@ interface ApiService {
     suspend fun getProgress(
         @Header("Authorization") authorization: String
     ): ProgressDto
+
+    // Собственные карточки
+
+    @GET("/personal_cards")
+    suspend fun getPersonalCards(
+        @Header("Authorization") authorization: String
+    ): List<PersonalCardDto>
+
+    @GET("/personal_cards/{id}")
+    suspend fun getPersonalCard(
+        @Path("id") id: Int,
+        @Header("Authorization") authorization: String
+    ): PersonalCardDto
+
+    @POST("/personal_cards")
+    suspend fun createPersonalCard(
+        @Header("Authorization") authorization: String,
+        @Body request: PersonalCardRequest
+    ): PersonalCardDto
+
+    @PATCH("/personal_cards/{id}")
+    suspend fun updatePersonalCard(
+        @Path("id") id: Int,
+        @Header("Authorization") authorization: String,
+        @Body request: PersonalCardRequest
+    ): PersonalCardDto
+
+    @DELETE("/personal_cards/{id}")
+    suspend fun deletePersonalCard(
+        @Path("id") id: Int,
+        @Header("Authorization") authorization: String
+    ): Response<Unit>
+
+    @POST("/personal_cards/{id}/submit_answer")
+    suspend fun submitPersonalAnswer(
+        @Path("id") id: Int,
+        @Header("Authorization") authorization: String,
+        @Body request: SubmitAnswerRequest
+    ): PersonalAnswerResponse
 }
