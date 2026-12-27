@@ -31,42 +31,64 @@ class MainActivity : ComponentActivity() {
                 val isLoggedIn =
                     SessionManager.isLoggedIn(this)
 
+
                 var currentScreen by remember {
+
                     mutableStateOf(
-                        if (isLoggedIn) "main"
-                        else "login"
+
+                        if (isLoggedIn)
+
+                            "main"
+
+                        else
+
+                            "login"
                     )
                 }
 
+
                 var selectedBlockName by remember {
+
                     mutableStateOf("")
                 }
 
+
                 when (currentScreen) {
+
+
+                    // Авторизация
 
                     "login" -> LoginScreen(
 
                         onNavigateToRegister = {
+
                             currentScreen = "register"
                         },
 
                         onLoginSuccess = {
+
                             currentScreen = "main"
                         }
                     )
 
+
+                    // Регистрация
 
                     "register" -> RegisterScreen(
 
                         onNavigateToLogin = {
+
                             currentScreen = "login"
                         },
 
                         onRegisterSuccess = {
+
                             currentScreen = "main"
                         }
                     )
 
+
+                    // Главный экран
 
                     "main" -> MainScreen(
 
@@ -78,10 +100,12 @@ class MainActivity : ComponentActivity() {
                         },
 
                         onProfileClick = {
+
                             currentScreen = "profile"
                         },
 
                         onSettingsClick = {
+
                             currentScreen = "settings"
                         },
 
@@ -89,13 +113,18 @@ class MainActivity : ComponentActivity() {
 
                             when (blockName) {
 
+
                                 "Мои карточки" -> {
+
                                     currentScreen = "personal_cards"
                                 }
 
+
                                 "Избранное" -> {
+
                                     currentScreen = "favorites"
                                 }
+
 
                                 else -> {
 
@@ -108,17 +137,23 @@ class MainActivity : ComponentActivity() {
                     )
 
 
+                    // Профиль
+
                     "profile" -> ProfileScreen(
 
                         onBack = {
+
                             currentScreen = "main"
                         }
                     )
 
 
+                    // Настройки
+
                     "settings" -> SettingsScreen(
 
                         onBack = {
+
                             currentScreen = "main"
                         },
 
@@ -131,27 +166,36 @@ class MainActivity : ComponentActivity() {
                     )
 
 
+                    // Раздел обучения
+
                     "block_detail" -> BlockDetailScreen(
 
                         blockName = selectedBlockName,
 
                         onBack = {
+
                             currentScreen = "main"
                         }
                     )
 
+
+                    // Личные карточки
 
                     "personal_cards" -> PersonalCardsScreen(
 
                         onBack = {
+
                             currentScreen = "main"
                         }
                     )
 
 
+                    // Избранные карточки
+
                     "favorites" -> FavoritesScreen(
 
                         onBack = {
+
                             currentScreen = "main"
                         }
                     )

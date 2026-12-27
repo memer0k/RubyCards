@@ -85,14 +85,19 @@ fun MainScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
+
             verticalAlignment = Alignment.CenterVertically
         ) {
 
             Text(
                 text = "RubyCards",
+
                 color = RubyDeep,
+
                 fontWeight = FontWeight.Bold,
+
                 style = MaterialTheme.typography.headlineSmall,
+
                 modifier = Modifier.weight(1f)
             )
 
@@ -102,9 +107,7 @@ fun MainScreen(
                 color = RubySoft
             ) {
 
-                IconButton(
-                    onClick = onProfileClick
-                ) {
+                IconButton(onClick = onProfileClick) {
 
                     Icon(
                         imageVector = Icons.Default.Person,
@@ -123,9 +126,7 @@ fun MainScreen(
                 color = RubySoft
             ) {
 
-                IconButton(
-                    onClick = onSettingsClick
-                ) {
+                IconButton(onClick = onSettingsClick) {
 
                     Icon(
                         imageVector = Icons.Default.Settings,
@@ -137,7 +138,7 @@ fun MainScreen(
         }
 
 
-        // Приветствие пользователя
+        // Приветствие
 
         Column(
             modifier = Modifier
@@ -153,42 +154,70 @@ fun MainScreen(
 
             Text(
                 text = "Привет, $userName!",
+
                 color = Color.White,
+
                 fontWeight = FontWeight.Bold,
+
                 style = MaterialTheme.typography.headlineSmall
             )
 
+
             Spacer(Modifier.height(8.dp))
+
 
             Text(
                 text = "Выбери раздел и начни изучать Ruby в своём темпе.",
+
                 color = Color.White.copy(alpha = 0.92f),
+
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
 
-        // Основные учебные разделы
+        // Избранное
+
+        BlockCard(
+
+            block = BlockItem(
+                7,
+                "Избранное",
+                "Сохранённые карточки для повторения"
+            ),
+
+            onClick = {
+
+                onBlockClick("Избранное")
+            }
+        )
+
+
+        // Учебные разделы
 
         RubySectionTitle("Учебные разделы")
+
 
         blocks.forEach { block ->
 
             BlockCard(
                 block = block,
+
                 onClick = {
+
                     onBlockClick(block.title)
                 }
             )
         }
 
 
-        // Дополнительные возможности
+        // Личные карточки
 
         RubySectionTitle("Личное обучение")
 
 
         BlockCard(
+
             block = BlockItem(
                 6,
                 "Мои карточки",
@@ -196,20 +225,8 @@ fun MainScreen(
             ),
 
             onClick = {
+
                 onBlockClick("Мои карточки")
-            }
-        )
-
-
-        BlockCard(
-            block = BlockItem(
-                7,
-                "Избранное",
-                "Сохраняй и повторяй важные карточки"
-            ),
-
-            onClick = {
-                onBlockClick("Избранное")
             }
         )
 
@@ -217,6 +234,7 @@ fun MainScreen(
         // Выход из аккаунта
 
         TextButton(
+
             onClick = onLogout,
 
             modifier = Modifier.align(
@@ -226,7 +244,9 @@ fun MainScreen(
 
             Text(
                 text = "Выйти из аккаунта",
+
                 color = RubyDeep,
+
                 fontWeight = FontWeight.Medium
             )
         }
@@ -273,9 +293,13 @@ fun BlockCard(
                     )
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        if (block.id == 1)
+
+                        if (block.id == 1 || block.id == 7)
+
                             RubyRed
+
                         else
+
                             RubySoft
                     )
             )
@@ -284,12 +308,17 @@ fun BlockCard(
             Spacer(Modifier.width(14.dp))
 
 
+            // Иконка раздела избранного
+
             if (block.id == 7) {
 
                 Icon(
                     imageVector = Icons.Default.Star,
+
                     contentDescription = null,
-                    tint = RubyRed,
+
+                    tint = Color(0xFFFFC107),
+
                     modifier = Modifier.size(28.dp)
                 )
 
@@ -303,16 +332,23 @@ fun BlockCard(
 
                 Text(
                     text = block.title,
+
                     color = RubyInk,
+
                     fontWeight = FontWeight.SemiBold,
+
                     style = MaterialTheme.typography.titleMedium
                 )
 
+
                 Spacer(Modifier.height(4.dp))
+
 
                 Text(
                     text = block.description,
+
                     color = RubyMuted,
+
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -323,7 +359,9 @@ fun BlockCard(
 
             Text(
                 text = "›",
+
                 color = RubyRed,
+
                 style = MaterialTheme.typography.headlineSmall
             )
         }

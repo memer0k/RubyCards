@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,40 +30,49 @@ fun BlockDetailScreen(
     blockName: String,
     onBack: () -> Unit
 ) {
-    var isFavorite by remember { mutableStateOf(false) }
 
     var selectedTab by rememberSaveable(blockName) {
-        mutableStateOf(if (blockName == "Практика") 1 else 0)
+        mutableStateOf(
+            if (blockName == "Практика") 1 else 0
+        )
     }
 
     val practiceStateHolder = rememberSaveableStateHolder()
     val context = LocalContext.current
     val scrollState = rememberScrollState()
+
     val scrollKey = "scroll_position_$blockName"
 
+
+    // Восстановление позиции прокрутки
+
     LaunchedEffect(blockName) {
-        val savedPosition = context
-            .getSharedPreferences(
-                "ruby_cards_prefs",
-                Context.MODE_PRIVATE
-            )
-            .getInt(scrollKey, 0)
+
+        val savedPosition = context.getSharedPreferences(
+            "ruby_cards_prefs",
+            Context.MODE_PRIVATE
+        ).getInt(scrollKey, 0)
 
         scrollState.scrollTo(savedPosition)
     }
 
+
+    // Сохранение позиции прокрутки
+
     LaunchedEffect(scrollState.value) {
-        context
-            .getSharedPreferences(
-                "ruby_cards_prefs",
-                Context.MODE_PRIVATE
-            )
+
+        context.getSharedPreferences(
+            "ruby_cards_prefs",
+            Context.MODE_PRIVATE
+        )
             .edit()
             .putInt(scrollKey, scrollState.value)
             .apply()
     }
 
+
     val tabs = listOf("Теория", "Практика")
+
 
     Column(
         modifier = Modifier
@@ -72,24 +80,38 @@ fun BlockDetailScreen(
             .background(RubyBackground)
             .safeDrawingPadding()
     ) {
+
+        // Верхняя панель без звёздочки
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 12.dp
+                ),
+
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Row(
-                modifier = Modifier.clickable { onBack() },
+                modifier = Modifier.clickable {
+                    onBack()
+                },
+
                 verticalAlignment = Alignment.CenterVertically
             ) {
+
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector =
+                        Icons.AutoMirrored.Filled.ArrowBack,
+
                     contentDescription = "Назад",
+
                     tint = RubyRed
                 )
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(Modifier.width(8.dp))
 
                 Text(
                     text = "Назад",
@@ -98,42 +120,45 @@ fun BlockDetailScreen(
                     fontWeight = FontWeight.Medium
                 )
             }
-
-            IconButton(
-                onClick = { isFavorite = !isFavorite }
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Star,
-                    contentDescription = "В избранное",
-                    tint = if (isFavorite) {
-                        Color(0xFFFFC107)
-                    } else {
-                        RubyRed
-                    },
-                    modifier = Modifier.size(32.dp)
-                )
-            }
         }
+
+
+        // Название учебного блока
 
         Text(
             text = blockName,
+
             style = MaterialTheme.typography.headlineSmall,
+
             fontWeight = FontWeight.Bold,
+
             color = RubyRed,
+
             textAlign = TextAlign.Center,
+
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(
+                    horizontal = 16.dp,
+                    vertical = 8.dp
+                )
         )
+
+
+        // Переключение между теорией и практикой
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(RubySoft)
+                .background(RubySoft),
+
+            horizontalArrangement = Arrangement.Center
         ) {
+
             tabs.forEachIndexed { index, tab ->
+
                 val isSelected = selectedTab == index
 
                 Box(
@@ -142,45 +167,65 @@ fun BlockDetailScreen(
                         .padding(4.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(
-                            if (isSelected) RubyRed
-                            else Color.Transparent
+                            if (isSelected)
+                                RubyRed
+                            else
+                                Color.Transparent
                         )
-                        .clickable { selectedTab = index }
+                        .clickable {
+                            selectedTab = index
+                        }
                         .padding(vertical = 12.dp),
+
                     contentAlignment = Alignment.Center
                 ) {
+
                     Text(
                         text = tab,
-                        color = if (isSelected) {
+
+                        color = if (isSelected)
                             Color.White
-                        } else {
-                            RubyMuted
-                        },
+                        else
+                            Color.Gray,
+
                         fontWeight = FontWeight.Medium,
+
                         fontSize = 16.sp
                     )
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+
+        Spacer(Modifier.height(16.dp))
+
+
+        // Содержимое выбранной вкладки
 
         when (selectedTab) {
+
             0 -> {
+
                 if (
                     blockName == "Введение в Ruby" ||
                     blockName == "Введение в руби"
                 ) {
+
                     IntroToRubyContent(scrollState)
+
                 } else {
+
                     TheoryPlaceholder()
                 }
             }
 
+
             1 -> {
+
                 practiceStateHolder.SaveableStateProvider(
                     "practice_$blockName"
                 ) {
+
                     PracticeContent(blockName)
                 }
             }
@@ -188,15 +233,20 @@ fun BlockDetailScreen(
     }
 }
 
+
 @Composable
 private fun TheoryPlaceholder() {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(24.dp),
+
         horizontalAlignment = Alignment.CenterHorizontally,
+
         verticalArrangement = Arrangement.Center
     ) {
+
         Text(
             text = "Теория готовится",
             color = RubyInk,
@@ -204,7 +254,7 @@ private fun TheoryPlaceholder() {
             fontWeight = FontWeight.Bold
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
             text = "Материал для этого раздела появится позже.",
