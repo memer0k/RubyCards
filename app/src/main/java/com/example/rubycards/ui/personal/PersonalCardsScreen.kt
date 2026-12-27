@@ -31,12 +31,25 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
         mutableStateOf<List<PersonalCardDto>>(emptyList())
     }
 
-    var loading by remember { mutableStateOf(true) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var reload by remember { mutableStateOf(0) }
+    var loading by remember {
+        mutableStateOf(true)
+    }
 
-    var formOpen by remember { mutableStateOf(false) }
+    var busy by remember {
+        mutableStateOf(false)
+    }
+
+    var error by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    var reload by remember {
+        mutableStateOf(0)
+    }
+
+    var formOpen by remember {
+        mutableStateOf(false)
+    }
 
     var editingCard by remember {
         mutableStateOf<PersonalCardDto?>(null)
@@ -50,13 +63,39 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
         mutableStateOf<Int?>(null)
     }
 
+    // Карточки для собственного тестирования
+    var quizCards by remember {
+        mutableStateOf<List<PersonalCardDto>?>(null)
+    }
+
+    // Переход на экран тестирования
+    val activeQuiz = quizCards
+
+    if (activeQuiz != null) {
+
+        PersonalQuizScreen(
+            cards = activeQuiz,
+            onBack = {
+                quizCards = null
+            }
+        )
+
+        return
+    }
+
+    // Обработка возврата назад
     fun navigateBack() {
+
         if (!busy) {
+
             if (formOpen) {
+
                 formOpen = false
                 editingCard = null
                 error = null
+
             } else {
+
                 onBack()
             }
         }
@@ -66,27 +105,40 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
         navigateBack()
     }
 
+    // Загрузка карточек с сервера
     LaunchedEffect(token, reload) {
 
         loading = true
         error = null
 
         try {
+
             if (token.isNullOrBlank()) {
+
                 error = "Необходима авторизация"
+
             } else {
-                cards = api.getPersonalCards("Bearer $token")
+
+                cards = api.getPersonalCards(
+                    "Bearer $token"
+                )
             }
 
         } catch (e: CancellationException) {
+
             throw e
+
         } catch (e: Exception) {
+
             error = "Не удалось загрузить карточки"
+
         } finally {
+
             loading = false
         }
     }
 
+    // Выполнение сетевого запроса
     fun runRequest(action: suspend () -> Unit) {
 
         if (busy) return
@@ -95,19 +147,32 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
         error = null
 
         scope.launch {
+
             try {
+
                 action()
+
             } catch (e: CancellationException) {
+
                 throw e
+
             } catch (e: HttpException) {
+
                 error = when (e.code()) {
+
                     401 -> "Необходима повторная авторизация"
+
                     422 -> "Проверь правильность данных"
+
                     else -> "Ошибка сервера: ${e.code()}"
                 }
+
             } catch (e: Exception) {
+
                 error = "Ошибка соединения"
+
             } finally {
+
                 busy = false
             }
         }
@@ -117,26 +182,41 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
 
         RubyHeader(
             title = when {
+
                 !formOpen -> "Мои карточки"
+
                 editingCard == null -> "Новая карточка"
+
                 else -> "Редактирование"
             },
-            onBack = { navigateBack() }
+
+            onBack = {
+                navigateBack()
+            }
         )
 
+        // Отображение ошибок
         error?.let {
-            Text(it, color = RubyRed)
+
+            Text(
+                text = it,
+                color = RubyRed
+            )
         }
 
+        // Форма создания и редактирования
         if (formOpen) {
 
             PersonalCardForm(
                 card = editingCard,
                 busy = busy,
+
                 onSave = { input ->
 
                     if (token.isNullOrBlank()) {
+
                         error = "Необходима авторизация"
+
                     } else {
 
                         val currentCard = editingCard
@@ -145,28 +225,34 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
 
                             val request = PersonalCardRequest(input)
 
+                            // Создание новой карточки
                             if (currentCard == null) {
 
-                                val created = api.createPersonalCard(
-                                    authorization = "Bearer $token",
-                                    request = request
-                                )
+                                val created =
+                                    api.createPersonalCard(
+                                        authorization = "Bearer $token",
+                                        request = request
+                                    )
 
                                 cards = cards + created
 
+                                // Редактирование существующей карточки
                             } else {
 
-                                val updated = api.updatePersonalCard(
-                                    id = currentCard.id,
-                                    authorization = "Bearer $token",
-                                    request = request
-                                )
+                                val updated =
+                                    api.updatePersonalCard(
+                                        id = currentCard.id,
+                                        authorization = "Bearer $token",
+                                        request = request
+                                    )
 
                                 cards = cards.map {
-                                    if (it.id == updated.id)
+
+                                    if (it.id == updated.id) {
                                         updated
-                                    else
+                                    } else {
                                         it
+                                    }
                                 }
                             }
 
@@ -177,12 +263,16 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                 }
             )
 
+            // Основной экран собственных карточек
         } else {
 
             RubyButton(
                 text = "+ Создать карточку",
+
                 onClick = {
+
                     if (!busy && !loading) {
+
                         editingCard = null
                         error = null
                         formOpen = true
@@ -190,15 +280,39 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                 }
             )
 
+            // Запуск собственного теста
+            OutlinedButton(
+                enabled = cards.isNotEmpty() &&
+                        !loading && !busy,
+
+                modifier = Modifier.fillMaxWidth(),
+
+                onClick = {
+
+                    quizCards = cards.toList()
+                }
+            ) {
+
+                Text(
+                    text = "Пройти мой тест",
+                    color = RubyRed,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
             if (loading) {
 
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(24.dp),
+
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = RubyRed)
+
+                    CircularProgressIndicator(
+                        color = RubyRed
+                    )
                 }
 
             } else {
@@ -211,13 +325,15 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                 if (cards.isEmpty() && error == null) {
 
                     RubyCard {
+
                         Text(
-                            "У тебя пока нет собственных карточек.",
+                            text = "У тебя пока нет собственных карточек.",
                             color = RubyMuted
                         )
                     }
                 }
 
+                // Отображение списка карточек
                 cards.forEach { card ->
 
                     key(card.id) {
@@ -239,6 +355,7 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                                 style = MaterialTheme.typography.bodySmall
                             )
 
+                            // Просмотр содержимого карточки
                             if (expandedId == card.id) {
 
                                 Spacer(Modifier.height(12.dp))
@@ -250,7 +367,10 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                                             "✓ $option"
                                         else
                                             "• $option",
-                                        color = if (index in card.correctOptions)
+
+                                        color = if (
+                                            index in card.correctOptions
+                                        )
                                             RubyRed
                                         else
                                             RubyInk
@@ -267,13 +387,16 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
 
                             TextButton(
                                 onClick = {
+
                                     expandedId =
-                                        if (expandedId == card.id)
+                                        if (expandedId == card.id) {
                                             null
-                                        else
+                                        } else {
                                             card.id
+                                        }
                                 }
                             ) {
+
                                 Text(
                                     if (expandedId == card.id)
                                         "Скрыть"
@@ -282,6 +405,7 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                                 )
                             }
 
+                            // Кнопки редактирования и удаления
                             Row(
                                 horizontalArrangement =
                                     Arrangement.spacedBy(8.dp)
@@ -289,24 +413,35 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
 
                                 OutlinedButton(
                                     enabled = !busy,
+
                                     modifier = Modifier.weight(1f),
+
                                     onClick = {
+
                                         editingCard = card
                                         formOpen = true
                                         error = null
                                     }
                                 ) {
+
                                     Text("Изменить")
                                 }
 
                                 OutlinedButton(
                                     enabled = !busy,
+
                                     modifier = Modifier.weight(1f),
+
                                     onClick = {
+
                                         deletingCard = card
                                     }
                                 ) {
-                                    Text("Удалить", color = RubyRed)
+
+                                    Text(
+                                        text = "Удалить",
+                                        color = RubyRed
+                                    )
                                 }
                             }
                         }
@@ -315,33 +450,48 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
 
                 OutlinedButton(
                     enabled = !busy,
+
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { reload++ }
+
+                    onClick = {
+
+                        reload++
+                    }
                 ) {
+
                     Text("Обновить список")
                 }
             }
         }
     }
 
+    // Диалог подтверждения удаления
     deletingCard?.let { card ->
 
         AlertDialog(
+
             onDismissRequest = {
+
                 deletingCard = null
             },
 
             title = {
+
                 Text("Удалить карточку?")
             },
 
             text = {
-                Text("Карточка будет удалена без возможности восстановления.")
+
+                Text(
+                    "Карточка будет удалена без возможности восстановления."
+                )
             },
 
             confirmButton = {
+
                 TextButton(
                     enabled = !busy,
+
                     onClick = {
 
                         deletingCard = null
@@ -356,24 +506,35 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
                                 )
 
                                 if (!response.isSuccessful) {
+
                                     throw HttpException(response)
                                 }
 
                                 cards = cards.filter {
+
                                     it.id != card.id
                                 }
                             }
                         }
                     }
                 ) {
-                    Text("Удалить", color = RubyRed)
+
+                    Text(
+                        text = "Удалить",
+                        color = RubyRed
+                    )
                 }
             },
 
             dismissButton = {
+
                 TextButton(
-                    onClick = { deletingCard = null }
+                    onClick = {
+
+                        deletingCard = null
+                    }
                 ) {
+
                     Text("Отмена")
                 }
             }
@@ -381,6 +542,7 @@ fun PersonalCardsScreen(onBack: () -> Unit) {
     }
 }
 
+// Форма создания и редактирования карточки
 @Composable
 private fun PersonalCardForm(
     card: PersonalCardDto?,
@@ -389,30 +551,40 @@ private fun PersonalCardForm(
 ) {
 
     var question by remember(card?.id) {
-        mutableStateOf(card?.question.orEmpty())
+
+        mutableStateOf(
+            card?.question.orEmpty()
+        )
     }
 
     var options by remember(card?.id) {
+
         mutableStateOf(
             card?.options ?: listOf("", "")
         )
     }
 
     var correctOptions by remember(card?.id) {
+
         mutableStateOf(
             card?.correctOptions?.toSet() ?: emptySet()
         )
     }
 
     var explanation by remember(card?.id) {
-        mutableStateOf(card?.explanation.orEmpty())
+
+        mutableStateOf(
+            card?.explanation.orEmpty()
+        )
     }
 
-    val valid = question.isNotBlank() &&
-            options.size >= 2 &&
-            options.all { it.isNotBlank() } &&
-            correctOptions.isNotEmpty() &&
-            explanation.isNotBlank()
+    // Проверка заполненности формы
+    val valid =
+        question.isNotBlank() &&
+                options.size >= 2 &&
+                options.all { it.isNotBlank() } &&
+                correctOptions.isNotEmpty() &&
+                explanation.isNotBlank()
 
     RubyCard {
 
@@ -422,9 +594,19 @@ private fun PersonalCardForm(
 
             OutlinedTextField(
                 value = question,
-                onValueChange = { question = it },
-                label = { Text("Вопрос") },
+
+                onValueChange = {
+
+                    question = it
+                },
+
+                label = {
+
+                    Text("Вопрос")
+                },
+
                 enabled = !busy,
+
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -440,86 +622,139 @@ private fun PersonalCardForm(
                 style = MaterialTheme.typography.bodySmall
             )
 
+            // Динамическое отображение вариантов ответа
             options.forEachIndexed { index, option ->
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+
+                    verticalAlignment =
+                        Alignment.CenterVertically
                 ) {
 
                     Checkbox(
                         checked = index in correctOptions,
+
                         enabled = !busy,
+
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = RubyRed
+                        ),
+
                         onCheckedChange = { checked ->
 
-                            correctOptions = if (checked) {
-                                correctOptions + index
-                            } else {
-                                correctOptions - index
-                            }
+                            correctOptions =
+                                if (checked) {
+
+                                    correctOptions + index
+
+                                } else {
+
+                                    correctOptions - index
+                                }
                         }
                     )
 
                     OutlinedTextField(
                         value = option,
+
                         onValueChange = { value ->
 
                             options = options.mapIndexed { i, old ->
-                                if (i == index) value else old
+
+                                if (i == index) {
+                                    value
+                                } else {
+                                    old
+                                }
                             }
                         },
+
                         label = {
+
                             Text("Ответ ${index + 1}")
                         },
+
                         enabled = !busy,
+
                         modifier = Modifier.weight(1f)
                     )
 
+                    // Удаление варианта ответа
                     TextButton(
                         enabled = options.size > 2 && !busy,
 
                         onClick = {
 
                             options = options.filterIndexed { i, _ ->
+
                                 i != index
                             }
 
                             correctOptions = correctOptions
                                 .filter { it != index }
                                 .map {
-                                    if (it > index) it - 1 else it
+
+                                    if (it > index) {
+                                        it - 1
+                                    } else {
+                                        it
+                                    }
                                 }
                                 .toSet()
                         }
                     ) {
-                        Text("×", color = RubyRed)
+
+                        Text(
+                            text = "×",
+                            color = RubyRed
+                        )
                     }
                 }
             }
 
+            // Добавление нового варианта
             OutlinedButton(
                 enabled = !busy,
+
                 modifier = Modifier.fillMaxWidth(),
+
                 onClick = {
+
                     options = options + ""
                 }
             ) {
+
                 Text("+ Добавить вариант")
             }
 
             OutlinedTextField(
                 value = explanation,
-                onValueChange = { explanation = it },
-                label = { Text("Объяснение ответа") },
+
+                onValueChange = {
+
+                    explanation = it
+                },
+
+                label = {
+
+                    Text("Объяснение ответа")
+                },
+
                 enabled = !busy,
+
                 minLines = 3,
+
                 modifier = Modifier.fillMaxWidth()
             )
 
+            // Сохранение карточки
             Button(
                 enabled = valid && !busy,
 
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp),
 
                 colors = ButtonDefaults.buttonColors(
                     containerColor = RubyRed
@@ -530,8 +765,13 @@ private fun PersonalCardForm(
                     onSave(
                         PersonalCardInput(
                             question = question.trim(),
-                            options = options.map { it.trim() },
+
+                            options = options.map {
+                                it.trim()
+                            },
+
                             correctOptions = correctOptions.sorted(),
+
                             explanation = explanation.trim()
                         )
                     )
