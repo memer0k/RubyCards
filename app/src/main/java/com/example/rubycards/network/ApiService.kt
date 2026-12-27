@@ -11,6 +11,8 @@ import retrofit2.http.Header
 
 interface ApiService {
 
+    // Авторизация и регистрация
+
     @POST("/register")
     suspend fun register(
         @Body request: RegisterRequest
@@ -20,6 +22,9 @@ interface ApiService {
     suspend fun login(
         @Body request: LoginRequest
     ): Response<AuthResponse>
+
+
+    // Темы и учебные карточки
 
     @GET("/topics")
     suspend fun getTopics(): List<TopicDto>
@@ -44,12 +49,16 @@ interface ApiService {
         @Body request: SubmitAnswerRequest
     ): SubmitAnswerResponse
 
+
+    // Прогресс
+
     @GET("/progress")
     suspend fun getProgress(
         @Header("Authorization") authorization: String
     ): ProgressDto
 
-    // Собственные карточки
+
+    // Личные карточки
 
     @GET("/personal_cards")
     suspend fun getPersonalCards(
@@ -87,4 +96,24 @@ interface ApiService {
         @Header("Authorization") authorization: String,
         @Body request: SubmitAnswerRequest
     ): PersonalAnswerResponse
+
+
+    // Избранное
+
+    @GET("/favorites")
+    suspend fun getFavorites(
+        @Header("Authorization") authorization: String
+    ): List<CardDto>
+
+    @POST("/favorites/{cardId}")
+    suspend fun addFavorite(
+        @Path("cardId") cardId: Int,
+        @Header("Authorization") authorization: String
+    ): Response<Unit>
+
+    @DELETE("/favorites/{cardId}")
+    suspend fun removeFavorite(
+        @Path("cardId") cardId: Int,
+        @Header("Authorization") authorization: String
+    ): Response<Unit>
 }
